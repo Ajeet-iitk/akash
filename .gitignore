@@ -1,0 +1,8 @@
+# local source media and notes (not part of the deployed site)
+/*.mp3
+/*.aac
+/Instructions.md
+
+# editor / OS noise
+.DS_Store
+Thumbs.db

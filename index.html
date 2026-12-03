@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AKASH — a game about the space between</title>
+<meta name="description" content="AKASH is a hand-built gravitational game. You cannot move the light — only bend the space around it. Gather motes, write constellations, keep your sky.">
+<meta name="author" content="Ajeet Kushwaha">
+<meta name="theme-color" content="#05060f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AKASH — a game about the space between">
+<meta property="og:description" content="Hold anywhere. Bend gravity. Gather the lost motes. Draw a constellation and keep it forever.">
+<meta property="og:image" content="https://ajeet-iitk.github.io/akash/assets/img/og.jpg">
+<meta property="og:url" content="https://ajeet-iitk.github.io/akash/">
+<meta property="og:site_name" content="AKASH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AKASH — a game about the space between">
+<meta name="twitter:description" content="You cannot move the light. You can only bend the space around it.">
+<meta name="twitter:image" content="https://ajeet-iitk.github.io/akash/assets/img/og.jpg">
+<link rel="canonical" href="https://ajeet-iitk.github.io/akash/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-orbit"></span><div class="cursor-dot"></div></div>
+
+<a class="skip" href="#play">Skip to the game</a>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#home" class="brand" id="brand" aria-label="AKASH home">
+      <span class="brand-star" id="brand-star" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 1.5 14.4 9.6 22.5 12 14.4 14.4 12 22.5 9.6 14.4 1.5 12 9.6 9.6Z"/></svg>
+      </span>
+      <span class="brand-word">AKASH</span>
+      <span class="brand-dev">आकाश</span>
+    </a>
+
+    <nav class="nav-links" id="nav-links" aria-label="Sections">
+      <a href="#play" data-nav="play"><span data-i18n="nav.play">Play</span></a>
+      <a href="#explore" data-nav="explore"><span data-i18n="nav.explore">Explore</span></a>
+      <a href="#sky" data-nav="sky"><span data-i18n="nav.sky">Your Sky</span></a>
+      <a href="#secrets" data-nav="secrets"><span data-i18n="nav.secrets">Secrets</span></a>
+      <a href="#about" data-nav="about"><span data-i18n="nav.about">About</span></a>
+
+      <div class="menu-lang" id="menu-lang" role="group" aria-label="Language">
+        <span class="menu-lang-k" data-i18n="menu.language">Language</span>
+        <span class="menu-lang-btns">
+          <button type="button" data-lang="en" class="on">EN</button>
+          <button type="button" data-lang="hi" title="हिन्दी">हिं</button>
+          <button type="button" data-lang="hg" title="Hinglish">HG</button>
+        </span>
+      </div>
+    </nav>
+
+    <div class="nav-tools">
+      <div class="lang" id="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="hi" title="हिन्दी">हिं</button>
+        <button type="button" data-lang="hg" title="Hinglish">HG</button>
+      </div>
+      <button type="button" class="tool" id="mix-btn" aria-label="Music and sound controls" aria-expanded="false" title="Mix">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h7M15 17h5" fill="none" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none"/><circle cx="9" cy="12" r="2" fill="none"/><circle cx="13" cy="17" r="2" fill="none"/></svg>
+      </button>
+      <button type="button" class="tool" id="sound-btn" aria-label="Toggle sound" title="Sound">
+        <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-linecap="round"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5Z"/><path d="m16.5 9.5 5 5m0-5-5 5" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="tool tool-full" id="full-btn" aria-label="Fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="tool menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mix-panel" id="mix-panel" aria-hidden="true">
+    <p class="mix-k" data-i18n="mix.title">The sound of the sky</p>
+    <div class="mix-row">
+      <button type="button" class="mix-toggle" data-mix="music" aria-pressed="true">
+        <span class="mix-ico" aria-hidden="true">♪</span><span data-i18n="mix.music">Music</span>
+      </button>
+      <input type="range" min="0" max="100" value="55" data-vol="music" aria-label="Music volume">
+    </div>
+    <div class="mix-row">
+      <button type="button" class="mix-toggle" data-mix="sfx" aria-pressed="true">
+        <span class="mix-ico" aria-hidden="true">✦</span><span data-i18n="mix.sfx">Effects</span>
+      </button>
+      <input type="range" min="0" max="100" value="72" data-vol="sfx" aria-label="Effects volume">
+    </div>
+    <div class="mix-row mix-master">
+      <button type="button" class="mix-toggle" data-mix="master" aria-pressed="true">
+        <span class="mix-ico" aria-hidden="true">◉</span><span data-i18n="mix.master">All sound</span>
+      </button>
+      <span class="mix-hint" data-i18n="mix.hint">M to mute</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section id="home" class="hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-orbit o1" aria-hidden="true"></div>
+  <div class="hero-orbit o2" aria-hidden="true"></div>
+  <div class="hero-orbit o3" aria-hidden="true"></div>
+
+  <div class="hero-inner wrap">
+    <p class="eyebrow reveal"><span class="dot"></span><span data-i18n="hero.kicker">A game about the space between</span></p>
+
+    <h1 class="hero-title reveal" aria-label="AKASH">
+      <span class="devanagari" aria-hidden="true">आकाश</span>
+      <span class="letters" aria-hidden="true">
+        <span style="--i:0">A</span><span style="--i:1">K</span><span style="--i:2">A</span><span style="--i:3">S</span><span style="--i:4">H</span>
+      </span>
+      <svg class="title-orbit" viewBox="0 0 600 220" aria-hidden="true" preserveAspectRatio="none">
+        <ellipse cx="300" cy="110" rx="272" ry="86" />
+        <circle class="orb" cx="572" cy="110" r="3.4" />
+      </svg>
+    </h1>
+
+    <p class="hero-lead reveal" data-i18n="hero.lead">You cannot move the light. You can only bend the space around it.</p>
+    <p class="hero-body reveal" data-i18n="hero.body">A small drifter falls forever through a sky that remembers. Fold gravity with your hand, gather the lost motes, and draw a constellation of your own.</p>
+
+    <div class="hero-cta reveal">
+      <a class="btn btn-gold" href="#play" id="cta-play">
+        <span data-i18n="hero.cta">Begin the Drift</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="btn btn-ghost" type="button" data-open="how">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.2 2.4c-.7.3-.9.8-.9 1.5v.3" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r=".9"/></svg>
+        <span data-i18n="hero.how">How to play</span>
+      </button>
+    </div>
+
+    <div class="hero-stats reveal">
+      <span><b>12</b> <span data-i18n="hero.stat1">constellations</span></span>
+      <span class="sep"></span>
+      <span><b>13</b> <span data-i18n="hero.stat2">secrets</span></span>
+      <span class="sep"></span>
+      <span><b>∞</b> <span data-i18n="hero.stat3">skies</span></span>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <button class="scroll-cue" type="button" id="scroll-cue" aria-label="Scroll to the game">
+      <span data-i18n="hero.scroll">scroll to fall</span>
+      <span class="line"></span>
+    </button>
+    <p class="hero-tip"><kbd>hold</kbd> anywhere <span class="dim">·</span> <span data-i18n="hero.tip">bend the void</span></p>
+  </div>
+</section>
+
+<!-- ══════════════ PLAY ══════════════ -->
+<section id="play" class="section play-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="play.eyebrow">01 — The Drift</span></p>
+      <h2 data-i18n="play.heading">Bend the void.</h2>
+      <p class="section-sub" data-i18n="play.sub">Hold anywhere to fold gravity. The drifter is not yours to command — only the space around it.</p>
+    </div>
+
+    <div class="stage-wrap reveal">
+      <div class="stage" id="stage">
+        <canvas id="game-canvas" tabindex="0" aria-label="AKASH game field"></canvas>
+
+        <!-- HUD -->
+        <div class="hud" id="hud">
+          <div class="hud-left">
+            <div class="hud-level">
+              <span class="hud-k" data-i18n="hud.level">Level</span>
+              <span class="hud-v" id="hud-level">01</span>
+              <span class="hud-name" id="hud-name">First Light</span>
+            </div>
+            <div class="hearts" id="hearts" aria-label="Sparks remaining"></div>
+          </div>
+
+          <div class="hud-center">
+            <div class="energy" id="energy-wrap" aria-hidden="true">
+              <div class="energy-fill" id="energy"></div>
+              <span class="energy-label" data-i18n="hud.energy">ENERGY</span>
+            </div>
+            <div class="motes" id="motes-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 14.7 9.3 21.4 12 14.7 14.7 12 21.4 9.3 14.7 2.6 12 9.3 9.3Z"/></svg>
+              <span id="motes">0</span><span class="motes-total" id="motes-total">/ 6</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <span class="timer" id="timer">0:00</span>
+            <button class="hud-btn" id="guide-btn" aria-label="How this level works" title="Guide">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.3 2.4c-.7.3-1 .8-1 1.5" fill="none" stroke-linecap="round"/><circle cx="12" cy="16.9" r="0.9" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button class="hud-btn" id="fs-btn" aria-label="Fullscreen" title="Fullscreen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke-linecap="round"/></svg>
+            </button>
+            <button class="hud-btn" id="pause-btn" aria-label="Pause">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-pills" id="mode-pills">
+          <button class="pill on" data-mode="story" data-i18n="mode.story">Story</button>
+          <button class="pill" data-mode="zen" data-i18n="mode.zen">Zen</button>
+          <button class="pill" data-mode="void" data-i18n="mode.void">Void</button>
+        </div>
+
+        <!-- Overlays -->
+        <div class="overlay" id="overlay" data-state="closed">
+          <div class="ov-card" id="ov-card">
+            <div class="ov-sigil" id="ov-sigil" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none"/><circle cx="32" cy="32" r="19" fill="none" stroke-dasharray="2 5"/><path d="M32 8 36 28 56 32 36 36 32 56 28 36 8 32 28 28Z"/></svg>
+            </div>
+            <p class="ov-kicker" id="ov-kicker"></p>
+            <h3 class="ov-title" id="ov-title"></h3>
+            <p class="ov-poem" id="ov-poem"></p>
+            <div class="ov-stats" id="ov-stats"></div>
+            <div class="ov-guide" id="ov-guide" aria-live="polite"></div>
+            <div class="ov-hint" id="ov-hint"></div>
+            <div class="ov-actions" id="ov-actions"></div>
+            <p class="ov-note" id="ov-note"></p>
+          </div>
+        </div>
+
+        <div class="whisper" id="whisper" aria-live="polite"></div>
+        <div class="stage-glow" aria-hidden="true"></div>
+      </div>
+
+      <div class="stage-foot">
+        <p><kbd>hold</kbd> / <kbd>drag</kbd> <span data-i18n="play.hint1">to bend</span> <span class="dim">·</span> <kbd>release</kbd> <span data-i18n="play.hint2">to recharge</span> <span class="dim">·</span> <kbd>esc</kbd> <span data-i18n="play.hint3">to pause</span></p>
+        <p class="stage-foot-right"><span id="perf-note" data-i18n="play.notech">no downloads · runs on starlight</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ EXPLORE ══════════════ -->
+<section id="explore" class="section explore-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="explore.eyebrow">02 — Explore</span></p>
+      <h2 data-i18n="explore.heading">Everything here is a star.</h2>
+      <p class="section-sub" data-i18n="explore.sub">Six constellations hold this whole sky together. Touch one to see what it carries.</p>
+    </div>
+
+    <div class="explore-map reveal">
+      <div class="explore-core" aria-hidden="true">
+        <span class="core-ring r1"></span>
+        <span class="core-ring r2"></span>
+        <span class="core-ring r3"></span>
+        <span class="core-word">आकाश</span>
+      </div>
+      <div class="orbit-node" style="--a:-90deg" data-explore="play" tabindex="0" role="button">
+        <span class="node-star"></span><span class="node-label" data-i18n="explore.n1">Play</span>
+        <span class="node-desc" data-i18n="explore.d1">A gravitational game of patience. Bend space, gather light, keep the sky.</span>
+      </div>
+      <div class="orbit-node" style="--a:-30deg" data-explore="sky" tabindex="0" role="button">
+        <span class="node-star"></span><span class="node-label" data-i18n="explore.n2">Your Sky</span>
+        <span class="node-desc" data-i18n="explore.d2">Every constellation you finish is drawn here forever. Your own private dome.</span>
+      </div>
+      <div class="orbit-node" style="--a:30deg" data-explore="secrets" tabindex="0" role="button">
+        <span class="node-star"></span><span class="node-label" data-i18n="explore.n3">Secrets</span>
+        <span class="node-desc" data-i18n="explore.d3">Thirteen hidden things. Konami, wishes, whispers, and a room behind the logo.</span>
+      </div>
+      <div class="orbit-node" style="--a:90deg" data-explore="sound" tabindex="0" role="button">
+        <span class="node-star"></span><span class="node-label" data-i18n="explore.n4">Sound</span>
+        <span class="node-desc" data-i18n="explore.d4">A living score generated in your browser. No audio files. Every note is maths.</span>
+      </div>
+      <div class="orbit-node" style="--a:150deg" data-explore="lang" tabindex="0" role="button">
+        <span class="node-star"></span><span class="node-label" data-i18n="explore.n5">Languages</span>
+        <span class="node-desc" data-i18n="explore.d5">English, हिन्दी and Hinglish — the whole sky changes tongue.</span>
+      </div>
+      <div class="orbit-node" style="--a:210deg" data-explore="modes" tabindex="0" role="button">
+        <span class="node-star"></span><span class="node-label" data-i18n="explore.n6">Modes</span>
+        <span class="node-desc" data-i18n="explore.d6">Story, Zen, and a Void that only opens for those who know the old spell.</span>
+      </div>
+      <p class="explore-readout" id="explore-readout" data-i18n="explore.readout">Touch a star to read it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SKY ══════════════ -->
+<section id="sky" class="section sky-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="sky.eyebrow">03 — Your Sky</span></p>
+      <h2 data-i18n="sky.heading">The sky remembers.</h2>
+      <p class="section-sub" data-i18n="sky.sub">Every constellation you finish is drawn here, permanently, on this device. It is yours.</p>
+    </div>
+
+    <div class="sky-layout reveal">
+      <div class="dome" id="dome">
+        <canvas id="dome-canvas" aria-hidden="true"></canvas>
+        <div class="dome-horizon" aria-hidden="true"></div>
+        <p class="dome-empty" id="dome-empty" data-i18n="sky.empty">The dome is empty. The first light is waiting.</p>
+        <div class="dome-label" id="dome-label"></div>
+      </div>
+
+      <aside class="sky-panel" id="sky-panel">
+        <p class="panel-k" data-i18n="sky.panelK">CONSTELLATION</p>
+        <h3 id="sky-name" data-i18n="sky.none">Nothing written yet</h3>
+        <p class="sky-poem" id="sky-poem" data-i18n="sky.noneSub">Finish a level and its stars will stay here forever.</p>
+        <div class="sky-meta" id="sky-meta"></div>
+        <div class="sky-progress">
+          <div class="bar"><i id="sky-bar"></i></div>
+          <p><span id="sky-count">0</span> <span data-i18n="sky.of">of</span> 13 <span data-i18n="sky.written">written</span></p>
+        </div>
+        <button class="link-btn danger" id="sky-reset" type="button" data-i18n="sky.reset">Forget this sky</button>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECRETS ══════════════ -->
+<section id="secrets" class="section secrets-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="secrets.eyebrow">04 — Secrets</span></p>
+      <h2 data-i18n="secrets.heading">Thirteen secrets hide in this sky.</h2>
+      <p class="section-sub" data-i18n="secrets.sub">Some are keys. Some are wishes. Some are only found when you stop trying.</p>
+    </div>
+
+    <div class="secrets-top reveal">
+      <div class="secret-progress">
+        <span class="sp-num"><b id="secret-found">0</b> / 13</span>
+        <div class="bar"><i id="secret-bar"></i></div>
+      </div>
+      <button class="btn btn-ghost small" type="button" id="hints-btn">
+        <span data-i18n="secrets.hints">Whisper a hint</span>
+      </button>
+    </div>
+
+    <div class="secrets-grid" id="secrets-grid"></div>
+  </div>
+</section>
+
+<!-- ══════════════ ABOUT ══════════════ -->
+<section id="about" class="section about-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="about.eyebrow">05 — About</span></p>
+      <h2 data-i18n="about.heading">Made of light and maths.</h2>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-story reveal">
+        <p class="about-big" data-i18n="about.big">AKASH is a small, hand-built universe. There are no images, no libraries and no shortcuts — every nebula, every chime and every star is drawn by code at runtime.</p>
+        <p data-i18n="about.p1">The idea is simple: you never touch the little light. You bend the emptiness around it. Most games hand you a character; this one hands you the space between.</p>
+        <p data-i18n="about.p2">Finish a level and its constellation is written into your sky, saved on your device. Finish all twelve and the sky belongs to you.</p>
+
+        <div class="tech-chips">
+          <span>Canvas 2D</span><span>WebGL</span><span>WebAudio</span><span>Zero dependencies</span><span>~60fps</span><span>Made by hand</span>
+        </div>
+
+        <div class="about-links">
+          <a class="link-arrow" href="https://github.com/Ajeet-iitk/akash" target="_blank" rel="noopener">
+            <span data-i18n="about.source">Read the source on GitHub</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke-linecap="round"/></svg>
+          </a>
+          <button class="link-arrow as-btn" type="button" data-open="credits">
+            <span data-i18n="about.credits">Credits &amp; the quiet room</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <aside class="about-card reveal">
+        <div class="about-sigil" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none"/><circle cx="60" cy="60" r="38" fill="none" stroke-dasharray="2 7"/><path d="M60 12 66 54 108 60 66 66 60 108 54 66 12 60 54 54Z"/><circle cx="60" cy="60" r="3"/></svg>
+        </div>
+        <p class="quote" data-i18n="about.quote">“You were never the star. You were the space between.”</p>
+        <div class="about-facts">
+          <div><span data-i18n="about.f1k">Build</span><b>2026</b></div>
+          <div><span data-i18n="about.f2k">Made in</span><b>India</b></div>
+          <div><span data-i18n="about.f3k">By</span><b>Ajeet Kushwaha</b></div>
+        </div>
+        <p class="small-note" data-i18n="about.note">Best with headphones. Play in the dark.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-word">AKASH</span>
+      <p data-i18n="footer.tag">Hand-built with canvas, WebAudio &amp; stubborn wonder.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#play" data-i18n="nav.play">Play</a>
+      <a href="#secrets" data-i18n="nav.secrets">Secrets</a>
+      <button type="button" class="footer-music" id="music-btn" aria-pressed="true" title="Music on / off">
+        <span class="fm-note" aria-hidden="true">♪</span>
+        <span data-i18n="footer.music">Music</span>
+        <span id="music-state">On</span>
+      </button>
+      <a href="https://github.com/Ajeet-iitk/akash" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <p class="footer-note"><span data-i18n="footer.note">No libraries. No images. Every star is code.</span> <span class="footer-year">© 2026</span></p>
+    <button class="footer-star" id="footer-star" aria-label="A hidden star">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 13.9 9.1 20 11 13.9 12.9 12 19 10.1 12.9 4 11 10.1 9.1Z"/></svg>
+    </button>
+  </div>
+</footer>
+
+<!-- ══════════════ MODALS ══════════════ -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-x" data-close aria-label="Close">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<noscript>
+  <div style="position:fixed;inset:0;display:grid;place-items:center;background:#05060f;color:#f3e7d3;z-index:9999;font-family:serif;text-align:center;padding:2rem">
+    <p>AKASH needs JavaScript to bend gravity.<br><small>Turn it on and return to the stars.</small></p>
+  </div>
+</noscript>
+
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/audio.js"></script>
+<script src="assets/js/background.js"></script>
+<script src="assets/js/game.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
