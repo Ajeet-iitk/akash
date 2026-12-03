@@ -504,26 +504,41 @@
     glCanvas = document.getElementById("bg");
     reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (glCanvas) {
-      gl = glCanvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
+      try {
+        gl = glCanvas.getContext("webgl", {
+          antialias: false, alpha: false, depth: false, stencil: false,
+          preserveDrawingBuffer: false, powerPreference: "default"
+        }) || glCanvas.getContext("experimental-webgl");
+      } catch (err) {
+        gl = null;
+      }
       if (gl && initGL()) {
         resizeGL();
         raf = requestAnimationFrame(drawGL);
-        glCanvas.addEventListener("webglcontextlost", function (e) {
-          e.preventDefault();
-          cancelAnimationFrame(raf);
-          glCanvas.style.display = "none";
-        });
-        glCanvas.addEventListener("webglcontextrestored", function () {
-          if (initGL()) {
-            resizeGL();
-            last = 0;
-            glCanvas.style.display = "";
-            raf = requestAnimationFrame(drawGL);
-          }
-        });
       } else {
         glCanvas.style.display = "none";
+        document.body.classList.add("no-webgl");
       }
+      glCanvas.addEventListener("webglcontextlost", function (e) {
+        e.preventDefault();
+        cancelAnimationFrame(raf);
+        // the CSS nebula behind the canvas takes over, so the sky never goes dark
+        glCanvas.style.opacity = "0";
+        document.body.classList.add("no-webgl");
+        window.setTimeout(function () {
+          if (gl && !gl.isContextLost() && !raf) raf = requestAnimationFrame(drawGL);
+        }, 1200);
+      });
+      glCanvas.addEventListener("webglcontextrestored", function () {
+        if (gl && initGL()) {
+          resizeGL();
+          last = 0;
+          glCanvas.style.opacity = "";
+          document.body.classList.remove("no-webgl");
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(drawGL);
+        }
+      });
     }
 
     starCanvas = document.createElement("canvas");

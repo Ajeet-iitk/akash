@@ -1444,31 +1444,139 @@
   function initCursor() {
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const cursor = $("#cursor");
-    if (!cursor) return;
-    document.body.classList.add("custom-cursor");
-    let x = -100, y = -100, cx = -100, cy = -100;
-    let rafId = 0;
-    function loop() {
-      rafId = requestAnimationFrame(loop);
-      const dx = x - cx, dy = y - cy;
-      cx += dx * 0.22;
-      cy += dy * 0.22;
-      const sp = Math.min(1, Math.hypot(dx, dy) / 42);
-      const ang = Math.atan2(dy, dx);
-      cursor.style.transform =
-        "translate3d(" + cx + "px," + cy + "px,0) rotate(" + ang + "rad) " +
-        "scale(" + (1 + sp * 0.16) + "," + (1 - sp * 0.1) + ")";
+    const fx = $("#cursor-fx");
+    if (!cursor || !fx) return;
+    const ctx2d = fx.getContext("2d");
+    if (!ctx2d) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let vw = 0, vh = 0, dpr = 1;
+    let x = -100, y = -100;
+    let live = false, hot = false;
+    let lastT = 0;
+
+    function sizeFx() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vw = window.innerWidth; vh = window.innerHeight;
+      fx.width = Math.round(vw * dpr);
+      fx.height = Math.round(vh * dpr);
+      fx.style.width = vw + "px";
+      fx.style.height = vh + "px";
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    loop();
+    sizeFx();
+
+    // soft glows, pre-rendered once per colour
+    function makeSprite(rgb) {
+      const s = document.createElement("canvas");
+      s.width = s.height = 32;
+      const c = s.getContext("2d");
+      const g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, "rgba(" + rgb + ",1)");
+      g.addColorStop(0.34, "rgba(" + rgb + ",0.55)");
+      g.addColorStop(1, "rgba(" + rgb + ",0)");
+      c.fillStyle = g;
+      c.beginPath(); c.arc(16, 16, 16, 0, TAU); c.fill();
+      return s;
+    }
+    const sprites = [
+      makeSprite("255,214,150"),
+      makeSprite("120,235,220"),
+      makeSprite("170,150,255"),
+      makeSprite("255,255,255")
+    ];
+
+    const COUNT = reduceMotion ? 0 : 44;
+    const parts = [];
+    function resetPart(p, initial) {
+      p.a = Math.random() * TAU;
+      p.r = initial ? 22 + Math.random() * 132 : 96 + Math.random() * 84;
+      p.spin = 1.0 + Math.random() * 1.7;
+      p.fall = 24 + Math.random() * 34;
+      p.size = 1.2 + Math.random() * 2.1;
+      p.s = sprites[Math.random() < 0.13 ? 3 : Math.random() < 0.5 ? 0 : Math.random() < 0.5 ? 1 : 2];
+      p.alpha = 0.35 + Math.random() * 0.5;
+    }
+    for (let i = 0; i < COUNT; i++) { const p = {}; resetPart(p, true); parts.push(p); }
+
+    const bursts = [];
+
+    function draw(now) {
+      requestAnimationFrame(draw);
+      if (now - lastT < 22) return;
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      if (!live) return;
+      ctx2d.clearRect(0, 0, vw, vh);
+
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.a += p.spin * dt;
+        p.r -= p.fall * dt * (0.45 + 78 / Math.max(24, p.r));
+        if (p.r < 9) { resetPart(p, false); continue; }
+        const crush = Math.max(0, 1 - p.r / 120);
+        const sx = x + Math.cos(p.a) * p.r;
+        const sy = y + Math.sin(p.a) * p.r * (0.60 + 0.26 * crush);
+        const s = p.size * (0.55 + crush * 1.25) * 4;
+        ctx2d.globalAlpha = p.alpha * (0.18 + crush * 1.0);
+        ctx2d.drawImage(p.s, sx - s, sy - s, s * 2, s * 2);
+      }
+      ctx2d.globalAlpha = 1;
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.t += dt;
+        const k = b.t / 0.55;
+        if (k >= 1) { bursts.splice(i, 1); continue; }
+        ctx2d.globalAlpha = (1 - k) * 0.5;
+        ctx2d.strokeStyle = "rgba(255,190,110,1)";
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.arc(b.x, b.y, 9 + k * 58, 0, TAU);
+        ctx2d.stroke();
+      }
+      ctx2d.globalAlpha = 1;
+    }
+    requestAnimationFrame(draw);
+
+    let started = false;
     window.addEventListener("pointermove", function (e) {
       x = e.clientX; y = e.clientY;
+      cursor.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       cursor.classList.add("on");
-      const hot = e.target.closest && e.target.closest("a,button,.orbit-node,.sky-star,kbd,.pill");
-      cursor.classList.toggle("hot", !!hot);
+      if (!started) {
+        started = true;
+        live = true;
+        document.body.classList.add("custom-cursor", "cursor-live");
+      }
+      const field = e.target.closest && e.target.closest("input, select, textarea");
+      document.body.classList.toggle("cursor-native", !!field);
+      const h = e.target.closest && e.target.closest("a,button,.orbit-node,.sky-star,kbd,.pill");
+      if (!!h !== hot) { hot = !!h; cursor.classList.toggle("hot", hot); }
     }, { passive: true });
-    window.addEventListener("pointerdown", function () { cursor.classList.add("press"); });
+
+    window.addEventListener("pointerdown", function (e) {
+      cursor.classList.add("press");
+      bursts.push({ x: e.clientX, y: e.clientY, t: 0 });
+      if (!reduceMotion) {
+        for (let i = 0; i < 7; i++) {
+          const p = {};
+          resetPart(p, true);
+          p.r = 12 + Math.random() * 18;
+          parts.push(p);
+        }
+        while (parts.length > COUNT + 30) parts.shift();
+      }
+    });
     window.addEventListener("pointerup", function () { cursor.classList.remove("press"); });
-    document.addEventListener("mouseleave", function () { cursor.classList.remove("on"); });
+    document.addEventListener("mouseleave", function () {
+      cursor.classList.remove("on");
+      live = false;
+      ctx2d.clearRect(0, 0, vw, vh);
+    });
+    document.addEventListener("pointerenter", function () { live = started; });
+    window.addEventListener("blur", function () { cursor.classList.remove("press"); });
+    window.addEventListener("resize", sizeFx);
   }
 
   // ── sky / dome resize ────────────────────────────────────────

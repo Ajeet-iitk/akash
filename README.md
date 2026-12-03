@@ -34,7 +34,7 @@ Every constellation you finish is **drawn into your own private dome** and kept 
 - **A dangerous sky** — black holes and wormholes bend and fold space, nebulae drag you slow, pulsars sweep lethal beams, and a dying planet, orbiting satellites and hunting shards stand between you and the gate.
 - **A guide for every level** — the intro card and the `?` button explain exactly what lives in each sky, in all three languages.
 - **Fullscreen drift** — one button (or `F`) takes the stage edge to edge, on desktop and mobile.
-- **A black hole in your hand** — on the homepage, every click pulls the actual nebula, stars, dust and constellations toward the pointer.
+- **A black hole in your hand** — on the homepage, every click pulls the actual nebula, stars, dust and constellations toward the pointer. The cursor itself is a small event horizon, with light and dust bending into it as you move.
 - **Music and effects, separately** — the Interstellar theme under your own volume control, plus hand-built sound effects you can mute on their own.
 
 No frameworks. No build step. No tracking. No accounts. Just the browser.
@@ -139,7 +139,7 @@ There is also a permanent reward for catching the falling wish, and a secret thi
 
 Everything in this repository is hand-written:
 
-- **WebGL** — a fractal-noise nebula shader, a void palette, and one full-screen quad that never stops breathing. It bends around the cursor's black hole too.
+- **WebGL** — a fractal-noise nebula shader, a void palette, and one full-screen quad that never stops breathing. It bends around the cursor's black hole too. If a browser has no WebGL (or the GPU drops the context), a painted CSS nebula steps in so the home screen is never a blank black sheet.
 - **Canvas 2D** — pinned parallax stars, shooting stars, the passing fleet, the dome, motes, black holes, wormholes, nebulae, pulsars, a dying planet, satellites, hunters, particles, gravity wells, trajectory previews and the whole game.
 - **Web Audio** — the music bus and every sound effect (well, portal, hurt, chime, warp) synthesized at runtime. The score itself is the Interstellar theme, streamed from `assets/audio/`.
 - **Vanilla JS + CSS** — no framework, no bundler, no image assets. The favicon is an SVG.
